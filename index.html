@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wegz Meme Calculator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.calculator {
+  width: 100%;
+  max-width: 390px;
+  background: #151d2e;
+  border: 1px solid #087cff;
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 0 30px #087cff33;
+}
+
+h1 {
+  text-align: center;
+  color: #24baff;
+}
+
+#expression {
+  width: 100%;
+  background: #080d18;
+  color: white;
+  border: 1px solid #315074;
+  padding: 18px;
+  font-size: 25px;
+  border-radius: 12px;
+  text-align: right;
+}
+
+#result {
+  min-height: 75px;
+  margin: 18px 0;
+  background: #080d18;
+  color: #24baff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: bold;
+  text-align: center;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+button {
+  padding: 19px 5px;
+  border: 0;
+  border-radius: 12px;
+  background: #263650;
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.operator { background: #075b9b; }
+.clear { background: #a52c3c; }
+.equal { background: #087e70; grid-column: span 2; }
+</style>
+</head>
+
+<body>
+<div class="calculator">
+
+<h1>WEGZ CALCULATOR</h1>
+
+<input id="expression" placeholder="Enter calculation..." autocomplete="off">
+
+<div id="result">Your answer</div>
+
+<div class="buttons">
+<button class="clear" onclick="clearAll()">AC</button>
+<button onclick="removeLast()">DEL</button>
+<button onclick="add('%')">%</button>
+<button class="operator" onclick="add('÷')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="operator" onclick="add('×')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="operator" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="operator" onclick="add('+')">+</button>
+
+<button onclick="add('(')">(</button>
+<button onclick="add('0')">0</button>
+<button onclick="add(')')">)</button>
+<button onclick="add('.')">.</button>
+
+<button class="equal" onclick="calculate()">CALCULATE</button>
+<button onclick="clearAll()">RESET</button>
+</div>
+</div>
+
+<script>
+
+// CUSTOM MEME ANSWERS
+const customAnswers = {
+  "1+1": "عاركه",
+  "2/1": "مش رجوله"
+};
+
+const input = document.getElementById("expression");
+const result = document.getElementById("result");
+
+function add(value) {
+  input.value += value;
+}
+
+function clearAll() {
+  input.value = "";
+  result.textContent = "Your answer";
+}
+
+function removeLast() {
+  input.value = input.value.slice(0, -1);
+}
+
+function normalize(expression) {
+  return expression
+    .replace(/\s+/g, "")
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-");
+}
+
+function solve(expression) {
+  const tokens = expression.match(/\d+(?:\.\d*)?|\.\d+|[()+\-*/%]/g);
+
+  if (!tokens || tokens.join("") !== expression) {
+    throw Error("Invalid calculation");
+  }
+
+  let position = 0;
+
+  function primary() {
+    let token = tokens[position];
+
+    if (token === "+" || token === "-") {
+      position++;
+      let value = primary();
+      return token === "-" ? -value : value;
+    }
+
+    if (token === "(") {
+      position++;
+      let value = addition();
+      if (tokens[position++] !== ")") throw Error();
+      return value;
+    }
+
+    if (!token || !/^(?:\d+\.?\d*|\.\d+)$/.test(token)) throw Error();
+
+    position++;
+    return Number(token);
+  }
+
+  function percent() {
+    let value = primary();
+    while (tokens[position] === "%") {
+      position++;
+      value /= 100;
+    }
+    return value;
+  }
+
+  function multiplication() {
+    let value = percent();
+
+    while (tokens[position] === "*" || tokens[position] === "/") {
+      let op = tokens[position++];
+      let next = percent();
+
+      if (op === "/" && next === 0) throw Error("Cannot divide by zero");
+      value = op === "*" ? value * next : value / next;
+    }
+
+    return value;
+  }
+
+  function addition() {
+    let value = multiplication();
+
+    while (tokens[position] === "+" || tokens[position] === "-") {
+      let op = tokens[position++];
+      let next = multiplication();
+      value = op === "+" ? value + next : value - next;
+    }
+
+    return value;
+  }
+
+  let answer = addition();
+
+  if (position !== tokens.length || !Number.isFinite(answer)) throw Error();
+
+  return Number(answer.toPrecision(12));
+}
+
+function calculate() {
+  try {
+    const expression = normalize(input.value);
+    if (!expression) return;
+
+    if (Object.prototype.hasOwnProperty.call(customAnswers, expression)) {
+      result.textContent = customAnswers[expression];
+      return;
+    }
+
+    result.textContent = solve(expression);
+
+  } catch (error) {
+    result.textContent = error.message === "Cannot divide by zero"
+      ? error.message
+      : "Invalid calculation";
+  }
+}
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") calculate();
+});
+
+</script>
+</body>
+</html>
