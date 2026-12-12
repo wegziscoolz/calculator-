@@ -3,554 +3,466 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050709">
-<title>Æ WEGZ — Advanced Calculator</title>
-
-<script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.2/lib/browser/math.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050810">
+<title>wegz Æ | Calculator</title>
 
 <style>
-:root{
-  --blue:#72d5ff;
-  --bright:#b6edff;
-  --bg:#050709;
-  --panel:#10161d;
-  --muted:#82909c;
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Cairo:wght@500;700;800&display=swap');
+
+:root {
+  --bg: #050810;
+  --panel: rgba(10, 20, 36, .92);
+  --cyan: #00d9ff;
+  --blue: #087cff;
+  --text: #eafaff;
+  --muted: #66849c;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;padding:18px 10px;
-  display:flex;justify-content:center;align-items:center;
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-x: hidden;
+  color: var(--text);
   background:
-    radial-gradient(ellipse at 50% 0%,#123c55 0%,transparent 48%),
-    radial-gradient(ellipse at 50% 100%,#092638 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 0%, #12365c 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, #071b36 0%, transparent 50%),
     var(--bg);
-  color:white;font-family:Arial,sans-serif;
+  font-family: 'Orbitron', sans-serif;
 }
-.calculator{
-  width:100%;max-width:540px;padding:20px;
-  border:1px solid #72d5ff66;border-radius:25px;
-  background:linear-gradient(145deg,#151b22,#080b0e);
-  box-shadow:0 0 35px #39bfff22,0 20px 65px #000b;
-  animation:glow 4s infinite ease-in-out;
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background-image:
+    linear-gradient(#00d9ff 1px, transparent 1px),
+    linear-gradient(90deg, #00d9ff 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
-@keyframes glow{
-  50%{box-shadow:0 0 48px #39bfff55,0 20px 65px #000b}
+
+.wrapper {
+  width: 100%;
+  max-width: 410px;
+  position: relative;
 }
-.brand{
-  display:flex;align-items:center;justify-content:center;
-  gap:15px;margin-bottom:20px;
+
+.brand {
+  text-align: center;
+  margin-bottom: 24px;
 }
-.logo{
-  font-size:65px;font-weight:900;letter-spacing:-7px;
-  color:var(--bright);
-  text-shadow:0 0 12px var(--blue),0 0 40px #159bdf;
-  animation:logoGlow 3s infinite;
+
+.brand-name {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  color: white;
+  text-shadow: 0 0 20px #00cfff88;
 }
-@keyframes logoGlow{
-  50%{text-shadow:0 0 20px white,0 0 50px #35baff}
+
+.brand-name span {
+  color: var(--cyan);
 }
-.brand h1{margin:0;font-size:28px;letter-spacing:6px}
-.brand p{margin:5px 0 0;color:var(--blue);font-size:9px;letter-spacing:3px}
-.display{
-  padding:14px;border:1px solid #72d5ff55;border-radius:14px;
-  background:#050a0e;box-shadow:inset 0 0 20px #000;
-  margin-bottom:12px;
+
+.subtitle {
+  margin-top: 9px;
+  font-size: 9px;
+  letter-spacing: 5px;
+  color: var(--muted);
 }
-#expression{
-  width:100%;background:transparent;border:0;outline:0;
-  color:#eaf9ff;text-align:right;font-size:23px;
-  font-family:monospace;padding:7px 2px;
+
+.calculator {
+  position: relative;
+  padding: 23px;
+  border-radius: 25px;
+  border: 1px solid #1b5270;
+  background: var(--panel);
+  box-shadow:
+    0 0 35px #008cff18,
+    inset 0 0 30px #008cff08;
+  backdrop-filter: blur(15px);
 }
-#result{
-  min-height:43px;display:flex;align-items:center;
-  justify-content:flex-end;text-align:right;
-  overflow-wrap:anywhere;color:var(--bright);
-  font-size:28px;font-weight:bold;
-  text-shadow:0 0 13px #49caff99;
+
+.top-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
 }
-.status{
-  display:flex;justify-content:space-between;
-  color:var(--muted);font-size:10px;letter-spacing:1px;
-  margin:0 2px 12px;
+
+.status {
+  color: var(--cyan);
 }
-.status span{color:var(--blue)}
-select,input,button{font-family:inherit}
-.mode-select,.tool-select,.tool-input{
-  width:100%;padding:12px;border-radius:9px;
-  border:1px solid #72d5ff44;background:#101a22;
-  color:var(--bright);outline:none;font-size:14px;
+
+.screen {
+  min-height: 140px;
+  padding: 20px 15px;
+  border: 1px solid #17415d;
+  border-radius: 16px;
+  background: #030811;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: right;
+  overflow: hidden;
+  box-shadow: inset 0 0 25px #007bff12;
 }
-.mode-select{margin-bottom:12px}
-button{
-  min-width:0;padding:13px 3px;border:1px solid #ffffff15;
-  border-radius:10px;background:linear-gradient(145deg,#252e37,#151a20);
-  color:#edf7fc;font-size:15px;font-weight:600;
-  cursor:pointer;transition:.15s;
-  -webkit-tap-highlight-color:transparent;
+
+#expression {
+  min-height: 24px;
+  color: #668ba8;
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
-button:active{
-  transform:scale(.94);border-color:var(--blue);
-  box-shadow:0 0 16px #72d5ff66;
+
+#result {
+  min-height: 48px;
+  margin-top: 8px;
+  color: white;
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 15px #00bfff55;
 }
-button:hover{border-color:#72d5ff88}
-.buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.function{color:var(--blue);background:#122631;font-size:12px}
-.operator{color:var(--bright);background:#17394a}
-.clear{color:#ff9ba7;background:#421c25}
-.equal{
-  grid-column:span 2;color:#031019;
-  background:linear-gradient(135deg,#b6edff,#39baff);
-  border:0;box-shadow:0 0 16px #39baff44;
+
+#result.arabic {
+  font-family: 'Cairo', sans-serif;
+  color: var(--cyan);
+  font-size: 30px;
+  direction: rtl;
 }
-.wide{grid-column:span 2}
-.extra{display:flex;gap:7px;margin-top:10px}
-.extra button{flex:1;font-size:10px;padding:11px 3px}
-.mode-panel{display:none}
-.mode-panel.active{display:block}
-.panel{
-  padding:13px;border:1px solid #72d5ff33;
-  border-radius:12px;background:#080e13;margin-bottom:10px;
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+  margin-top: 20px;
 }
-.panel h3{
-  margin:0 0 12px;color:var(--blue);
-  font-size:12px;letter-spacing:2px;
+
+button {
+  min-width: 0;
+  height: 65px;
+  border-radius: 13px;
+  border: 1px solid #1c3b57;
+  color: var(--text);
+  background: linear-gradient(145deg, #14283f, #0b1729);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 19px;
+  cursor: pointer;
+  transition: .15s ease;
+  box-shadow: 0 4px 12px #0005;
 }
-.panel label{
-  display:block;color:#9cabb7;font-size:11px;
-  margin:10px 0 5px;
+
+button:active {
+  transform: scale(.94);
+  border-color: var(--cyan);
+  box-shadow: 0 0 15px #00d9ff44;
 }
-.panel button{width:100%;margin-top:9px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.output{
-  min-height:34px;margin-top:8px;padding:9px;
-  border-radius:8px;background:#101a22;color:var(--bright);
-  overflow-wrap:anywhere;text-align:center;font-size:13px;
+
+.operator {
+  color: var(--cyan);
+  background: linear-gradient(145deg, #103754, #0b2036);
+  border-color: #155575;
 }
-.history{
-  margin-top:15px;padding:12px;border:1px solid #ffffff15;
-  border-radius:12px;background:#080c10;
+
+.utility {
+  color: #ff7187;
+  background: #301a2a;
+  border-color: #633044;
+  font-size: 14px;
 }
-.history-title{
-  display:flex;justify-content:space-between;
-  color:var(--blue);font-size:11px;letter-spacing:2px;
-  margin-bottom:8px;
+
+.equal {
+  color: #00121e;
+  background: linear-gradient(145deg, #00e5ff, #0785ff);
+  border: none;
+  font-size: 25px;
+  font-weight: 800;
+  box-shadow: 0 0 18px #00bfff44;
 }
-#historyList{max-height:130px;overflow-y:auto;color:#9cabb7;font-size:12px}
-.history-item{
-  padding:7px 0;border-bottom:1px solid #ffffff0c;
-  text-align:right;overflow-wrap:anywhere;cursor:pointer;
+
+.zero {
+  grid-column: span 2;
 }
-.footer{
-  text-align:center;color:#53616d;font-size:9px;
-  letter-spacing:3px;margin-top:17px;
+
+.footer {
+  text-align: center;
+  margin-top: 19px;
+  color: #46657d;
+  font-size: 9px;
+  letter-spacing: 3px;
 }
-@media(max-width:380px){
-  .calculator{padding:13px}
-  button{font-size:13px;padding:12px 2px}
-  .function{font-size:10px}
-  .logo{font-size:55px}
-  .brand h1{font-size:23px}
+
+@media(max-width:360px) {
+  .calculator { padding: 16px; }
+  button { height: 57px; }
 }
 </style>
 </head>
 
 <body>
-<main class="calculator">
+<div class="wrapper">
 
-<header class="brand">
-  <span class="logo">Æ</span>
-  <div>
-    <h1>WEGZ</h1>
-    <p>ADVANCED CALCULATOR</p>
-  </div>
-</header>
+  <header class="brand">
+    <div class="brand-name">wegz <span>Æ</span></div>
+    <div class="subtitle">SMART CALCULATOR SYSTEM</div>
+  </header>
 
-<section class="display">
-  <input id="expression" placeholder="Enter calculation..." autocomplete="off" spellcheck="false">
-  <div id="result">0</div>
-</section>
+  <main class="calculator">
 
-<div class="status">
-  <div>ANGLE: <span id="angleMode">DEG</span></div>
-  <div>MEMORY: <span id="memoryStatus">EMPTY</span></div>
+    <div class="top-line">
+      <span>WÆ / CALC-01</span>
+      <span class="status">● SYSTEM ONLINE</span>
+    </div>
+
+    <section class="screen">
+      <div id="expression"></div>
+      <div id="result">0</div>
+    </section>
+
+    <section class="buttons">
+      <button class="utility" onclick="clearAll()">AC</button>
+      <button class="utility" onclick="backspace()">DEL</button>
+      <button class="operator" onclick="add('%')">%</button>
+      <button class="operator" onclick="add('÷')">÷</button>
+
+      <button onclick="add('7')">7</button>
+      <button onclick="add('8')">8</button>
+      <button onclick="add('9')">9</button>
+      <button class="operator" onclick="add('×')">×</button>
+
+      <button onclick="add('4')">4</button>
+      <button onclick="add('5')">5</button>
+      <button onclick="add('6')">6</button>
+      <button class="operator" onclick="add('-')">−</button>
+
+      <button onclick="add('1')">1</button>
+      <button onclick="add('2')">2</button>
+      <button onclick="add('3')">3</button>
+      <button class="operator" onclick="add('+')">+</button>
+
+      <button class="zero" onclick="add('0')">0</button>
+      <button onclick="add('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </section>
+
+  </main>
+
+  <footer class="footer">DESIGNED BY WEGZ Æ</footer>
 </div>
-
-<select id="modeSelect" class="mode-select" onchange="switchMode(this.value)">
-  <option value="standard">STANDARD · عادي</option>
-  <option value="scientific">SCIENTIFIC · وجع دماغ</option>
-  <option value="programmer">PROGRAMMER · ستيف جوبز خالص</option>
-  <option value="statistics">STATISTICS · حاجات عيب</option>
-  <option value="converter">UNIT CONVERTER · حاجات ملناش دعوه بيها</option>
-</select>
-
-<!-- STANDARD MODE -->
-<section id="standardMode" class="mode-panel active">
-  <div class="buttons">
-    <button class="clear" onclick="clearAll()">AC</button>
-    <button onclick="removeLast()">DEL</button>
-    <button onclick="add('(')">(</button>
-    <button onclick="add(')')">)</button>
-    <button class="operator" onclick="add('/')">÷</button>
-
-    <button onclick="add('7')">7</button>
-    <button onclick="add('8')">8</button>
-    <button onclick="add('9')">9</button>
-    <button class="function" onclick="add('%')">%</button>
-    <button class="operator" onclick="add('*')">×</button>
-
-    <button onclick="add('4')">4</button>
-    <button onclick="add('5')">5</button>
-    <button onclick="add('6')">6</button>
-    <button class="function" onclick="add('Ans')">Ans</button>
-    <button class="operator" onclick="add('-')">−</button>
-
-    <button onclick="add('1')">1</button>
-    <button onclick="add('2')">2</button>
-    <button onclick="add('3')">3</button>
-    <button onclick="add('.')">.</button>
-    <button class="operator" onclick="add('+')">+</button>
-
-    <button class="function" onclick="add('0')">0</button>
-    <button class="function" onclick="add('pi')">π</button>
-    <button class="function" onclick="add('e')">e</button>
-    <button class="equal wide" onclick="calculate()">=</button>
-  </div>
-</section>
-
-<!-- SCIENTIFIC MODE -->
-<section id="scientificMode" class="mode-panel">
-  <div class="extra">
-    <button class="function" onclick="toggleAngle()">DEG / RAD</button>
-    <button class="function" onclick="memoryRecall()">MR</button>
-    <button class="function" onclick="memoryClear()">MC</button>
-  </div>
-
-  <div class="buttons">
-    <button class="clear" onclick="clearAll()">AC</button>
-    <button onclick="removeLast()">DEL</button>
-    <button onclick="add('(')">(</button>
-    <button onclick="add(')')">)</button>
-    <button class="operator" onclick="add('/')">÷</button>
-
-    <button class="function" onclick="add('sin(')">sin</button>
-    <button class="function" onclick="add('cos(')">cos</button>
-    <button class="function" onclick="add('tan(')">tan</button>
-    <button class="function" onclick="add('sqrt(')">√</button>
-    <button class="operator" onclick="add('*')">×</button>
-
-    <button class="function" onclick="add('asin(')">sin⁻¹</button>
-    <button class="function" onclick="add('acos(')">cos⁻¹</button>
-    <button class="function" onclick="add('atan(')">tan⁻¹</button>
-    <button class="function" onclick="add('^2')">x²</button>
-    <button class="operator" onclick="add('-')">−</button>
-
-    <button class="function" onclick="add('log10(')">log</button>
-    <button class="function" onclick="add('log(')">ln</button>
-    <button class="function" onclick="add('^')">xʸ</button>
-    <button class="function" onclick="add('!')">x!</button>
-    <button class="operator" onclick="add('+')">+</button>
-
-    <button class="function" onclick="add('sinh(')">sinh</button>
-    <button class="function" onclick="add('cosh(')">cosh</button>
-    <button class="function" onclick="add('tanh(')">tanh</button>
-    <button class="function" onclick="add('cbrt(')">∛</button>
-    <button class="function" onclick="add('abs(')">abs</button>
-
-    <button onclick="add('7')">7</button>
-    <button onclick="add('8')">8</button>
-    <button onclick="add('9')">9</button>
-    <button class="function" onclick="add('Ans')">Ans</button>
-    <button class="function" onclick="add('pi')">π</button>
-
-    <button onclick="add('4')">4</button>
-    <button onclick="add('5')">5</button>
-    <button onclick="add('6')">6</button>
-    <button class="function" onclick="add('e')">e</button>
-    <button class="function" onclick="add('sqrt(')">√</button>
-
-    <button onclick="add('1')">1</button>
-    <button onclick="add('2')">2</button>
-    <button onclick="add('3')">3</button>
-    <button onclick="add('0')">0</button>
-    <button onclick="add('.')">.</button>
-
-    <button class="function" onclick="add('floor(')">floor</button>
-    <button class="function" onclick="add('ceil(')">ceil</button>
-    <button class="function" onclick="add('round(')">round</button>
-    <button class="function" onclick="add('exp(')">exp</button>
-    <button class="function" onclick="add('10^(')">10ˣ</button>
-
-    <button class="function" onclick="add('mod(')">mod</button>
-    <button class="function" onclick="add('gcd(')">gcd</button>
-    <button class="function" onclick="add('lcm(')">lcm</button>
-    <button class="function" onclick="add('nthRoot(')">root</button>
-    <button class="function" onclick="add('log(')">logₐ</button>
-
-    <button class="function" onclick="memoryAdd()">M+</button>
-    <button class="function" onclick="memorySubtract()">M−</button>
-    <button class="function" onclick="memoryStore()">MS</button>
-    <button class="function" onclick="memoryRecall()">MR</button>
-    <button class="equal" onclick="calculate()">=</button>
-  </div>
-</section>
-
-<!-- PROGRAMMER MODE -->
-<section id="programmerMode" class="mode-panel">
-  <div class="panel">
-    <h3>NUMBER BASE CONVERTER</h3>
-    <label>Enter an integer</label>
-    <input id="baseInput" class="tool-input" type="text" placeholder="Example: 255">
-    <label>Input base</label>
-    <select id="inputBase" class="tool-select">
-      <option value="10">Decimal</option>
-      <option value="2">Binary</option>
-      <option value="8">Octal</option>
-      <option value="16">Hexadecimal</option>
-    </select>
-    <button class="equal" onclick="convertBases()">CONVERT ALL BASES</button>
-    <div class="grid2">
-      <div><label>BIN</label><div class="output" id="binOut">—</div></div>
-      <div><label>OCT</label><div class="output" id="octOut">—</div></div>
-      <div><label>DEC</label><div class="output" id="decOut">—</div></div>
-      <div><label>HEX</label><div class="output" id="hexOut">—</div></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>BITWISE OPERATIONS</h3>
-    <label>First integer</label>
-    <input id="bitA" class="tool-input" type="number" placeholder="First number">
-    <label>Second integer</label>
-    <input id="bitB" class="tool-input" type="number" placeholder="Second number">
-    <div class="grid3">
-      <button onclick="bitwise('and')">AND</button>
-      <button onclick="bitwise('or')">OR</button>
-      <button onclick="bitwise('xor')">XOR</button>
-      <button onclick="bitwise('not')">NOT A</button>
-      <button onclick="bitwise('left')">A &lt;&lt; B</button>
-      <button onclick="bitwise('right')">A &gt;&gt; B</button>
-    </div>
-    <div class="output" id="bitOut">Result appears here</div>
-  </div>
-</section>
-
-<!-- STATISTICS MODE -->
-<section id="statisticsMode" class="mode-panel">
-  <div class="panel">
-    <h3>ONE-VARIABLE STATISTICS</h3>
-    <label>Enter numbers separated by commas</label>
-    <input id="statsInput" class="tool-input" placeholder="5, 10, 15, 20, 25">
-    <button class="equal" onclick="calculateStatistics()">CALCULATE</button>
-    <div class="grid2">
-      <div><label>Count</label><div class="output" id="stCount">—</div></div>
-      <div><label>Sum</label><div class="output" id="stSum">—</div></div>
-      <div><label>Mean</label><div class="output" id="stMean">—</div></div>
-      <div><label>Median</label><div class="output" id="stMedian">—</div></div>
-      <div><label>Mode</label><div class="output" id="stMode">—</div></div>
-      <div><label>Minimum</label><div class="output" id="stMin">—</div></div>
-      <div><label>Maximum</label><div class="output" id="stMax">—</div></div>
-      <div><label>Range</label><div class="output" id="stRange">—</div></div>
-      <div><label>Population variance</label><div class="output" id="stVarP">—</div></div>
-      <div><label>Sample variance</label><div class="output" id="stVarS">—</div></div>
-      <div><label>Population SD</label><div class="output" id="stSdP">—</div></div>
-      <div><label>Sample SD</label><div class="output" id="stSdS">—</div></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>LINEAR REGRESSION</h3>
-    <label>X values, comma-separated</label>
-    <input id="regX" class="tool-input" placeholder="1, 2, 3, 4">
-    <label>Y values, comma-separated</label>
-    <input id="regY" class="tool-input" placeholder="2, 4, 6, 8">
-    <button class="equal" onclick="regression()">CALCULATE REGRESSION</button>
-    <div class="output" id="regResult">Regression results appear here</div>
-  </div>
-</section>
-
-<!-- CONVERTER MODE -->
-<section id="converterMode" class="mode-panel">
-  <div class="panel">
-    <h3>UNIT CONVERTER</h3>
-    <label>Category</label>
-    <select id="unitCategory" class="tool-select" onchange="refreshUnits()">
-      <option value="length">Length</option>
-      <option value="area">Area</option>
-      <option value="volume">Volume</option>
-      <option value="mass">Mass</option>
-      <option value="speed">Speed</option>
-      <option value="time">Time</option>
-      <option value="temperature">Temperature</option>
-      <option value="pressure">Pressure</option>
-      <option value="energy">Energy</option>
-      <option value="power">Power</option>
-    </select>
-    <label>Value</label>
-    <input id="unitValue" class="tool-input" type="number" placeholder="Enter value">
-    <div class="grid2">
-      <div>
-        <label>From</label>
-        <select id="unitFrom" class="tool-select"></select>
-      </div>
-      <div>
-        <label>To</label>
-        <select id="unitTo" class="tool-select"></select>
-      </div>
-    </div>
-    <button class="equal" onclick="convertUnits()">CONVERT</button>
-    <div class="output" id="unitResult">Result appears here</div>
-  </div>
-</section>
-
-<div class="extra">
-  <button onclick="clearHistory()">CLEAR HISTORY</button>
-  <button onclick="copyResult()">COPY RESULT</button>
-  <button onclick="toggleAngle()">DEG / RAD</button>
-</div>
-
-<section class="history">
-  <div class="history-title"><span>CALCULATION HISTORY</span><span>Æ</span></div>
-  <div id="historyList">No calculations yet.</div>
-</section>
-
-<footer class="footer">WEGZ · SECOND VERSION</footer>
-</main>
 
 <script>
-const $=id=>document.getElementById(id);
-const input=$("expression");
-const result=$("result");
+let expression = "";
 
-let angleMode="DEG";
-let answer=0;
-let memory=0;
-let history=[];
+const expressionBox = document.getElementById("expression");
+const resultBox = document.getElementById("result");
 
-const customAnswers={
-  "1+1":"عاركه",
-  "2/1":"مش رجوله"
-};
-
-function switchMode(mode){
-  document.querySelectorAll(".mode-panel").forEach(p=>p.classList.remove("active"));
-  $(mode+"Mode").classList.add("active");
-}
-function add(v){input.value+=v;input.focus()}
-function clearAll(){input.value="";result.textContent="0"}
-function removeLast(){input.value=input.value.slice(0,-1)}
-function toggleAngle(){
-  angleMode=angleMode==="DEG"?"RAD":"DEG";
-  $("angleMode").textContent=angleMode;
-}
-function format(n){
-  if(typeof n!=="number"||!Number.isFinite(n))return String(n);
-  return Number(n.toPrecision(12)).toString();
-}
-function renderHistory(){
-  const box=$("historyList");
-  box.innerHTML="";
-  if(!history.length){box.textContent="No calculations yet.";return}
-  history.slice(-15).reverse().forEach(item=>{
-    const div=document.createElement("div");
-    div.className="history-item";
-    div.textContent=item;
-    div.onclick=()=>{input.value=item.split(" = ")[0]};
-    box.appendChild(div);
-  });
-}
-function clearHistory(){history=[];renderHistory()}
-function copyResult(){
-  if(navigator.clipboard)navigator.clipboard.writeText(result.textContent).catch(()=>{});
-}
-function memoryUpdate(){
-  $("memoryStatus").textContent=memory===0?"EMPTY":"SAVED";
-}
-function memoryClear(){memory=0;memoryUpdate()}
-function memoryRecall(){add(String(memory))}
-function memoryStore(){
-  const v=calculateValue();
-  if(v!==null){memory=v;memoryUpdate()}
-}
-function memoryAdd(){
-  const v=calculateValue();
-  if(v!==null){memory+=v;memoryUpdate()}
-}
-function memorySubtract(){
-  const v=calculateValue();
-  if(v!==null){memory-=v;memoryUpdate()}
+function update() {
+  expressionBox.textContent = expression || "";
 }
 
-function calculateValue(){
-  try{
-    const expression=input.value.replace(/[×]/g,"*").replace(/[÷]/g,"/").replace(/[−]/g,"-").trim();
-    if(!expression)return null;
+function add(value) {
+  if (resultBox.classList.contains("arabic")) {
+    resultBox.classList.remove("arabic");
+    resultBox.textContent = "0";
+  }
 
-    const normalized=expression.replace(/\s/g,"");
-    if(Object.prototype.hasOwnProperty.call(customAnswers,normalized)){
-      result.textContent=customAnswers[normalized];
-      return null;
+  expression += value;
+  update();
+}
+
+function clearAll() {
+  expression = "";
+  resultBox.classList.remove("arabic");
+  resultBox.textContent = "0";
+  update();
+}
+
+function backspace() {
+  expression = expression.slice(0, -1);
+  resultBox.classList.remove("arabic");
+  resultBox.textContent = "0";
+  update();
+}
+
+function evaluate(input) {
+  const source = input
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-")
+    .replace(/%/g, "/100");
+
+  let i = 0;
+
+  function skip() {
+    while (/\s/.test(source[i] || "")) i++;
+  }
+
+  function parseNumber() {
+    skip();
+
+    if (source[i] === "+") {
+      i++;
+      return parseNumber();
     }
-    if(typeof math==="undefined")throw Error("Calculator library did not load. Check your internet connection.");
 
-    const scope={
-      Ans:answer,
-      sin:x=>Math.sin(angleMode==="DEG"?x*Math.PI/180:x),
-      cos:x=>Math.cos(angleMode==="DEG"?x*Math.PI/180:x),
-      tan:x=>Math.tan(angleMode==="DEG"?x*Math.PI/180:x),
-      asin:x=>angleMode==="DEG"?Math.asin(x)*180/Math.PI:Math.asin(x),
-      acos:x=>angleMode==="DEG"?Math.acos(x)*180/Math.PI:Math.acos(x),
-      atan:x=>angleMode==="DEG"?Math.atan(x)*180/Math.PI:Math.atan(x),
-      log10:x=>Math.log10(x),
-      log:x=>Math.log(x),
-      sqrt:x=>Math.sqrt(x),
-      cbrt:x=>Math.cbrt(x),
-      abs:x=>Math.abs(x),
-      exp:x=>Math.exp(x),
-      floor:x=>Math.floor(x),
-      ceil:x=>Math.ceil(x),
-      round:x=>Math.round(x),
-      sinh:x=>Math.sinh(x),
-      cosh:x=>Math.cosh(x),
-      tanh:x=>Math.tanh(x),
-      mod:(a,b)=>a%b,
-      gcd:(a,b)=>math.gcd(a,b),
-      lcm:(a,b)=>math.lcm(a,b),
-      nthRoot:(a,b)=>Math.sign(a)*Math.pow(Math.abs(a),1/b),
-      pi:Math.PI,
-      e:Math.E
-    };
-    const value=math.evaluate(expression,scope);
-    if(typeof value!=="number"||!Number.isFinite(value))throw Error("Math error");
-    answer=value;
-    const formatted=format(value);
-    result.textContent=formatted;
-    history.push(expression+" = "+formatted);
-    renderHistory();
+    if (source[i] === "-") {
+      i++;
+      return -parseNumber();
+    }
+
+    if (source[i] === "(") {
+      i++;
+      const value = parseAddition();
+      skip();
+
+      if (source[i] !== ")") throw Error("Bracket");
+      i++;
+      return value;
+    }
+
+    const start = i;
+
+    while (/[0-9.]/.test(source[i] || "")) i++;
+
+    const raw = source.slice(start, i);
+
+    if (!raw || !/^\d*\.?\d+$/.test(raw)) {
+      throw Error("Number");
+    }
+
+    return Number(raw);
+  }
+
+  function parseMultiply() {
+    let value = parseNumber();
+
+    while (true) {
+      skip();
+      const op = source[i];
+
+      if (op !== "*" && op !== "/") break;
+
+      i++;
+      const next = parseNumber();
+
+      if (op === "*") value *= next;
+      else {
+        if (next === 0) throw Error("Division by zero");
+        value /= next;
+      }
+    }
+
     return value;
-  }catch(error){
-    result.textContent=error.message||"Invalid calculation";
-    return null;
+  }
+
+  function parseAddition() {
+    let value = parseMultiply();
+
+    while (true) {
+      skip();
+      const op = source[i];
+
+      if (op !== "+" && op !== "-") break;
+
+      i++;
+      const next = parseMultiply();
+
+      if (op === "+") value += next;
+      else value -= next;
+    }
+
+    return value;
+  }
+
+  const answer = parseAddition();
+  skip();
+
+  if (i !== source.length || !Number.isFinite(answer)) {
+    throw Error("Invalid expression");
+  }
+
+  return answer;
+}
+
+function calculate() {
+  if (!expression.trim()) return;
+
+  const normalized = expression
+    .replace(/\s/g, "")
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-");
+
+  // WEGZ Æ CUSTOM ANSWERS
+  if (normalized === "1+1") {
+    resultBox.textContent = "عراكه";
+    resultBox.classList.add("arabic");
+    return;
+  }
+
+  if (normalized === "2/1") {
+    resultBox.textContent = "مش رجوله";
+    resultBox.classList.add("arabic");
+    return;
+  }
+
+  try {
+    const answer = evaluate(expression);
+
+    resultBox.classList.remove("arabic");
+
+    resultBox.textContent = Number.isInteger(answer)
+      ? String(answer)
+      : String(Number(answer.toPrecision(12)));
+
+    expression = String(answer);
+    update();
+
+  } catch {
+    resultBox.classList.remove("arabic");
+    resultBox.textContent = "ERROR";
   }
 }
-function calculate(){calculateValue()}
 
-/* PROGRAMMER */
-function convertBases(){
-  const raw=$("baseInput").value.trim();
-  const base=Number($("inputBase").value);
-  let value;
-  try{
-    if(!raw)throw Error();
-    if(base===10){
-      if(!/^[+-]?\d+$/.test(raw))throw Error();
-      value=BigInt(raw);
-    }else{
-      let clean=raw.toLowerCase();
-      if(base===16)clean=clean.replace(/^0x/,"");
-      if(base===2)clean=clean.replace(/^0b/,"");
-      if(base===8)clean=clean.replace(/^0o/,"");
-      const valid={2:/^[01]+$/,8:/^[0-7]+$/,16:/^[0-9a-f]+$/};
-      if(!valid[base].test(clean))throw Error();
-      
+document.addEventListener("keydown", event => {
+  const key = event.key;
+
+  if (/^[0-9.]$/.test(key)) add(key);
+  else if (key === "+") add("+");
+  else if (key === "-") add("-");
+  else if (key === "*") add("×");
+  else if (key === "/") {
+    event.preventDefault();
+    add("÷");
+  }
+  else if (key === "%") add("%");
+  else if (key === "(" || key === ")") add(key);
+  else if (key === "Enter" || key === "=") {
+    event.preventDefault();
+    calculate();
+  }
+  else if (key === "Backspace") backspace();
+  else if (key === "Escape") clearAll();
+});
+
+update();
+</script>
+</body>
+</html>
